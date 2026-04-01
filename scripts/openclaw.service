@@ -1,0 +1,17 @@
+[Unit]
+Description=OpenClaw AI Agent Platform
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/openclaw
+ExecStart=/usr/bin/python3 /opt/openclaw/main.py
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+EnvironmentFile=/opt/openclaw/.env
+
+[Install]
+WantedBy=multi-user.target

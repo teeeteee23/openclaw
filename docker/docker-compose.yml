@@ -1,0 +1,43 @@
+version: "3.9"
+
+services:
+  openclaw:
+    build: .
+    container_name: openclaw
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./workspace:/app/workspace
+      - openclaw_memory:/app/memory
+    ports:
+      - "5005:5005"
+    networks:
+      - openclaw_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5005/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Optional: Ollama for local models on VPS
+  ollama:
+    image: ollama/ollama:latest
+    container_name: openclaw_ollama
+    restart: unless-stopped
+    volumes:
+      - ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    networks:
+      - openclaw_net
+    profiles:
+      - ollama  # Only starts with: docker-compose --profile ollama up
+
+volumes:
+  openclaw_memory:
+  ollama_data:
+
+networks:
+  openclaw_net:
+    driver: bridge
